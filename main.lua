@@ -10,6 +10,7 @@ function love.load()
     sti = require 'libraries/sti'
     gameMap = sti('maps/cave.lua')
     gameMap:resize(love.graphics.getWidth()*2, love.graphics.getHeight())
+    currentMap = "map1"
 
     player = {}
     player.speed = 5
@@ -30,10 +31,6 @@ function love.load()
     myNPC = NPC.new('sprites/player-sheet.png', 796, 216, 80, 0)
     drNPC = NPC.new('sprites/player-sheet.png', 200, 900, 50, 50)
     Enemy = require 'enemy'
-    enemy1 = Enemy.new('enemies/eldritch-beast-with-skull-head-walking-forward-dbc4-spritesheet.png', 400, 400, {
-    frameW = 128, frameH = 128,  
-    damage = 10,
-})
 
     Inventory = require 'inventory'
     inventory = Inventory.new({
@@ -96,11 +93,6 @@ function resetGame()
     player.x = 400
     player.y = 600
     player.currHp = player.maxHp
-
-    enemy1.x, enemy1.y = 400, 400
-    enemy1.originX, enemy1.originY = 400, 400
-    enemy1.attackCooldown = 0
-    enemy1.chasing = false
 
     interactRange = 80
     nearbyNPC = nil
@@ -211,9 +203,12 @@ function love.update(dt)
         cam.y = (mapH - h/2)
     end
 
-    myNPC:update(dt)
-    drNPC:update(dt)
-    if not dialogueOpen then
+    if currentMap == "map1" then
+        myNPC:update(dt)
+        drNPC:update(dt)
+    end
+    
+    if enemy1 and not dialogueOpen then
         enemy1:update(dt, player)
     end
 
@@ -225,7 +220,11 @@ function love.update(dt)
     if dialogueOpen then
         nearbyNPC = nil
     else
-        nearbyNPC = findNearbyNPC()
+        if currentMap == "map1" then
+            nearbyNPC = findNearbyNPC()
+        else
+            nearbyNPC = nil
+        end
     end
 
     narrator:update(dt)
@@ -263,9 +262,15 @@ function love.draw()
         cam:attach()
             gameMap:drawLayer(gameMap.layers["Ground"])
             player.anim:draw(player.spriteSheet, player.x, player.y, nil, 6, nil, 6, 9)
-            myNPC:draw()
-            drNPC:draw()
-            enemy1:draw()
+            
+            if currentMap == "map1" then
+                myNPC:draw()
+                drNPC:draw()
+            end
+
+            if enemy1 then
+                enemy1:draw()
+            end
             if gameMap.layers["Trees"] then
                 gameMap:drawLayer(gameMap.layers["Trees"])
             end
@@ -357,7 +362,7 @@ function checkGameOverZone()
        player.y >= zoneY and
        player.y <= zoneY + zoneHeight then
 
-        changeMap('maps/map2.lua', 400, 600)
+        changeMap('maps/map2.lua', 500, 900)
     end
 end
 
@@ -369,4 +374,14 @@ function changeMap(mapName, spawnX, spawnY)
     player.y = spawnY
 
     nearbyNPC = nil
+
+    if mapName == 'maps/map2.lua' then
+        currentMap = "map2"
+
+        enemy1 = Enemy.new('enemies/eldritch-beast-with-skull-head-walking-forward-dbc4-spritesheet.png', 400, 400, {
+            frameW = 128,
+            frameH = 128,
+            damage = 10
+        })
+    end
 end
