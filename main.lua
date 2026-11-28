@@ -10,7 +10,7 @@ function love.load()
     sti = require 'libraries/sti'
     gameMap = sti('maps/cave.lua')
     gameMap:resize(love.graphics.getWidth()*2, love.graphics.getHeight())
-    currentMap = "map1"
+    currentMap = "map2"
 
     player = {}
     player.speed = 5
@@ -31,6 +31,13 @@ function love.load()
     myNPC = NPC.new('sprites/player-sheet.png', 796, 216, 80, 0)
     drNPC = NPC.new('sprites/player-sheet.png', 200, 900, 50, 50)
     Enemy = require 'enemy'
+    enemies = {}
+    projectiles = {}
+
+    projectileImage = love.graphics.newImage('sprites/projectile.png')
+
+    projectileTimer = 0
+    projectileSpawnTime = 2
 
     Inventory = require 'inventory'
     inventory = Inventory.new({
@@ -90,6 +97,14 @@ function resetGame()
 
     -- Set when the player is close enough to a bound NPC to interact.
     --nearbyNPC = nil
+    currentMap = "map1"
+
+    gameMap = sti('maps/cave.lua')
+    gameMap:resize(love.graphics.getWidth()*2, love.graphics.getHeight())
+
+    enemies = {}
+    projectiles = {}
+
     player.x = 400
     player.y = 600
     player.currHp = player.maxHp
@@ -208,8 +223,55 @@ function love.update(dt)
         drNPC:update(dt)
     end
     
-    if enemy1 and not dialogueOpen then
-        enemy1:update(dt, player)
+    if currentMap == "map2" and not dialogueOpen then
+
+        -- Spawn projectiles from the walls
+        projectileTimer = projectileTimer - dt
+
+        if projectileTimer <= 0 then
+            spawnWallProjectile()
+            projectileTimer = 3
+        end
+    
+        -- Update all three enemies
+        for _, enemy in ipairs(enemies) do
+            enemy:update(dt, player, projectiles)
+        end
+    
+        -- Update projectiles
+        for i = #projectiles, 1, -1 do
+            local p = projectiles[i]
+    
+            p.x = p.x + p.vx * dt
+            p.y = p.y + p.vy * dt
+    
+            -- Check projectile collision with player
+            local dx = player.x - p.x
+            local dy = player.y - p.y
+            local dist = math.sqrt(dx * dx + dy * dy)
+    
+            if dist < 24 then
+                player.currHp = math.max(0, player.currHp - p.damage)
+                table.remove(projectiles, i)
+    
+            -- Remove projectiles that leave the map
+            elseif p.x < 0 or p.y < 0 or
+                   p.x > gameMap.width * gameMap.tilewidth or
+                   p.y > gameMap.height * gameMap.tileheight then
+    
+                table.remove(projectiles, i)
+            end
+        end
+    end
+    
+    -- Randomly spawn projectiles from the walls
+projectileTimer = projectileTimer - dt
+
+    if projectileTimer <= 0 then
+        spawnWallProjectile()
+
+        -- Random time until the next projectile
+        projectileTimer = love.math.random(15, 30) / 10
     end
 
     if player.currHp <= 0 then
@@ -268,9 +330,31 @@ function love.draw()
                 drNPC:draw()
             end
 
-            if enemy1 then
-                enemy1:draw()
+            if currentMap == "map2" then
+
+                -- Draw enemies
+                for _, enemy in ipairs(enemies) do
+                    enemy:draw()
+                end
+            
+                for _, p in ipairs(projectiles) do
+                    local angle = math.atan2(p.vy, p.vx)
+                
+                    love.graphics.draw(
+                        projectileImage,
+                        p.x,
+                        p.y,
+                        angle,
+                        p.scale,
+                        p.scale,
+                        projectileImage:getWidth() / 2,
+                        projectileImage:getHeight() / 2
+                    )
+                end
+            
+                love.graphics.setColor(1, 1, 1)
             end
+
             if gameMap.layers["Trees"] then
                 gameMap:drawLayer(gameMap.layers["Trees"])
             end
@@ -378,10 +462,87 @@ function changeMap(mapName, spawnX, spawnY)
     if mapName == 'maps/map2.lua' then
         currentMap = "map2"
 
-        enemy1 = Enemy.new('enemies/eldritch-beast-with-skull-head-walking-forward-dbc4-spritesheet.png', 400, 400, {
-            frameW = 128,
-            frameH = 128,
-            damage = 10
-        })
+        enemies = {}
+        projectiles = {}
+    
+        projectileTimer = 0
+
+        -- Enemy 1
+        table.insert(enemies, Enemy.new(
+            'enemies/eldritch-beast-with-skull-head-walking-forward-dbc4-spritesheet.png',
+            400, 400,
+            {
+                frameW = 128,
+                frameH = 128,
+                damage = 10,
+                shootInterval = 2
+            }
+        ))
+
+        -- Enemy 2
+        table.insert(enemies, Enemy.new(
+            'enemies/eldritch-beast-with-skull-head-walking-forward-dbc4-spritesheet.png',
+            700, 400,
+            {
+                frameW = 128,
+                frameH = 128,
+                damage = 10,
+                shootInterval = 2
+            }
+        ))
+
+        -- Enemy 3
+        table.insert(enemies, Enemy.new(
+            'enemies/eldritch-beast-with-skull-head-walking-forward-dbc4-spritesheet.png',
+            600, 700,
+            {
+                frameW = 128,
+                frameH = 128,
+                damage = 10,
+                shootInterval = 2
+            }
+        ))
+    end
+end
+
+function spawnWallProjectile()
+    local mapW = gameMap.width * gameMap.tilewidth
+    local mapH = gameMap.height * gameMap.tileheight
+
+    local speed = 250
+    local projectileSize = 16
+
+    -- Spawn 5 projectiles from each side
+    for i = 1, 5 do
+        local positions = {
+            -- Top
+            { x = i * mapW / 6, y = 0 },
+
+            -- Bottom
+            { x = i * mapW / 6, y = mapH },
+
+            -- Left
+            { x = 0, y = i * mapH / 6 },
+
+            -- Right
+            { x = mapW, y = i * mapH / 6 }
+        }
+
+        for _, pos in ipairs(positions) do
+            local dx = player.x - pos.x
+            local dy = player.y - pos.y
+            local distance = math.sqrt(dx * dx + dy * dy)
+
+            if distance > 0 then
+                table.insert(projectiles, {
+                    x = pos.x,
+                    y = pos.y,
+                    vx = (dx / distance) * speed,
+                    vy = (dy / distance) * speed,
+                    damage = 10,
+                    scale = 0.1
+                })
+            end
+        end
     end
 end
