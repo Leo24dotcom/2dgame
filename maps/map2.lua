@@ -51,7 +51,7 @@ return {
       width = 30,
       height = 30,
       id = 1,
-      name = "Tile Layer 1",
+      name = "Ground",
       class = "",
       visible = true,
       opacity = 1,
