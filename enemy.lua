@@ -66,7 +66,8 @@ function Enemy:update(dt, player, projectiles)
                 y = self.y,
                 vx = (dx / dist) * speed,
                 vy = (dy / dist) * speed,
-                damage = self.projectileDamage
+                damage = self.projectileDamage,
+                scale = 0.1
             })
 
             self.attackCooldown = self.shootInterval
