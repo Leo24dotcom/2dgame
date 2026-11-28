@@ -109,6 +109,9 @@ end
 -- Check if a world position collides with a tile on the Trees layer
 function treeAt(x, y)
     local layer = gameMap.layers["Trees"]
+    if not layer then
+        return false
+    end
     local tx = math.floor(x / gameMap.tilewidth) + 1
     local ty = math.floor(y / gameMap.tileheight) + 1
     return layer.data[ty] and layer.data[ty][tx]
@@ -263,7 +266,9 @@ function love.draw()
             myNPC:draw()
             drNPC:draw()
             enemy1:draw()
-            gameMap:drawLayer(gameMap.layers["Trees"])
+            if gameMap.layers["Trees"] then
+                gameMap:drawLayer(gameMap.layers["Trees"])
+            end
 
             if nearbyNPC then
                 drawInteractPrompt(nearbyNPC)
@@ -352,6 +357,16 @@ function checkGameOverZone()
        player.y >= zoneY and
        player.y <= zoneY + zoneHeight then
 
-        gameState = "gameOver"
+        changeMap('maps/map2.lua', 400, 600)
     end
+end
+
+function changeMap(mapName, spawnX, spawnY)
+    gameMap = sti(mapName)
+    gameMap:resize(love.graphics.getWidth()*2, love.graphics.getHeight())
+
+    player.x = spawnX
+    player.y = spawnY
+
+    nearbyNPC = nil
 end
