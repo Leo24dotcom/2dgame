@@ -8,10 +8,12 @@ I see... I'm going to find Mark.
 
 Alright, Can I come with you? Together we are much safer and I can help you.
 
-*[Ignore Jeanne]
-No you stay here.
+
+*[Accept Jeanne's help]
+Alright come with me. # Accept Jeanne's help
     -> END
     
-*[Accept Jeanne's help]
-Alright come with me.
+    
+*[Ignore Jeanne]
+No you stay here.
     -> END
