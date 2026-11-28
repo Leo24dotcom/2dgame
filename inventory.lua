@@ -98,7 +98,7 @@ end
 function Inventory:draw()
     local totalWidth = 4 * self.slotSize + 3 * self.padding
     local startX = (love.graphics.getWidth() - totalWidth) / 2
-    local startY = self.topMargin
+    local startY = love.graphics.getHeight() - self.slotSize - 20
 
     for i = 1, 4 do
         local x = startX + (i - 1) * (self.slotSize + self.padding)
