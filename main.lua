@@ -264,16 +264,6 @@ function love.update(dt)
         end
     end
     
-    -- Randomly spawn projectiles from the walls
-projectileTimer = projectileTimer - dt
-
-    if projectileTimer <= 0 then
-        spawnWallProjectile()
-
-        -- Random time until the next projectile
-        projectileTimer = love.math.random(15, 30) / 10
-    end
-
     if player.currHp <= 0 then
         gameState = "gameOver"
     end
@@ -505,44 +495,60 @@ function changeMap(mapName, spawnX, spawnY)
     end
 end
 
+
+
 function spawnWallProjectile()
     local mapW = gameMap.width * gameMap.tilewidth
     local mapH = gameMap.height * gameMap.tileheight
 
     local speed = 250
-    local projectileSize = 16
 
-    -- Spawn 5 projectiles from each side
-    for i = 1, 5 do
-        local positions = {
-            -- Top
-            { x = i * mapW / 6, y = 0 },
+    -- Y-axis: Divide map into 200-pixel sections
+    local ySections = math.floor(mapH / 200)
 
-            -- Bottom
-            { x = i * mapW / 6, y = mapH },
+    for i = 0, ySections - 1 do
 
-            -- Left
-            { x = 0, y = i * mapH / 6 },
+        -- Generate separate random Y positions
+        local leftY = love.math.random(i * 200 + 1, (i + 1) * 200 - 1)
+        local rightY = love.math.random(i * 200 + 1, (i + 1) * 200 - 1)
 
-            -- Right
-            { x = mapW, y = i * mapH / 6 }
-        }
+        -- Left side: Shoot straight right
+        table.insert(projectiles, {
+            x = 0,
+            y = leftY,
+            vx = speed,
+            vy = 0,
+            damage = 10,
+            scale = 0.1
+        })
 
-        for _, pos in ipairs(positions) do
-            local dx = player.x - pos.x
-            local dy = player.y - pos.y
-            local distance = math.sqrt(dx * dx + dy * dy)
+        -- Right side: Shoot straight left
+        table.insert(projectiles, {
+            x = mapW,
+            y = rightY,
+            vx = -speed,
+            vy = 0,
+            damage = 10,
+            scale = 0.1
+        })
+    end
 
-            if distance > 0 then
-                table.insert(projectiles, {
-                    x = pos.x,
-                    y = pos.y,
-                    vx = (dx / distance) * speed,
-                    vy = (dy / distance) * speed,
-                    damage = 10,
-                    scale = 0.1
-                })
-            end
-        end
+    -- X-axis: Divide map into 300-pixel sections
+    local xSections = math.floor(mapW / 300)
+
+    for i = 0, xSections - 1 do
+
+        local randomX = love.math.random(i * 300 + 1, (i + 1) * 300 - 1)
+
+        -- Top side: Shoot straight down
+        table.insert(projectiles, {
+            x = randomX,
+            y = 0,
+            vx = 0,
+            vy = speed,
+            damage = 10,
+            scale = 0.1
+        })
     end
 end
+
