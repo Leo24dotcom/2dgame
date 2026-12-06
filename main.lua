@@ -70,6 +70,7 @@ function love.load()
     return {
         has_potion = inventory:hasItem("potion"),
         room_cleared = roomCleared,
+        with_jeanne = jeanneHelpAccepted,
     }
     end 
 
