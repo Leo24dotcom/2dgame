@@ -1,4 +1,7 @@
 // Jeanne script
+VAR room_cleared = false
+
+{room_cleared: -> cleared}
 
 Jeanne! Where are we and where is Mark!?
 
@@ -9,7 +12,7 @@ I see... I'm going to find Mark.
 Alright, Can I come with you? Together we are much safer and I can help you.
 
 
-*[Accept Jeanne's help]
+*[Accept Jeanne's help +20 Max HP]
 Alright come with me. # Accept Jeanne's help
     -> END
     
@@ -17,3 +20,13 @@ Alright come with me. # Accept Jeanne's help
 *[Ignore Jeanne]
 No you stay here.
     -> END
+
+=== cleared ===
+What the hell are those things?
+
+Don't know, but I hope Mark is Safe. Theres an opening over there, let's check it out.
+
+Stay Vigilant, we don't know when those things might come at us again.
+
+Got it
+-> END

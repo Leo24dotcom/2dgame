@@ -122,7 +122,7 @@ end
 --- Draw the NPC (call inside cam:attach / cam:detach).
 function NPC:draw()
     if self.visible == true then
-        self.anim:draw(self.spriteSheet, self.x, self.y, nil, 5, nil, 6, 9)
+        self.anim:draw(self.spriteSheet, self.x, self.y, nil, 3, nil, 6, 9)
     end
 end
 

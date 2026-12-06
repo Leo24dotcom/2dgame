@@ -9,8 +9,5 @@ Dude why are you dressed like that
 Oh this. It's nothing really. Anyway seems you are trying to
 to escape let's go
 
-*[He's acting suscipous let's leave him here]
-    -> END
-
-*[He's our friend let him join]
-    -> END
+You shouldn't have come here... # Start boss fight
+-> END
